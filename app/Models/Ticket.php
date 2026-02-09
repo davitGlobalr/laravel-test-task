@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Contract\Filters\FilterContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,6 +27,12 @@ class Ticket extends Model implements HasMedia
         'answered_at' => 'datetime',
     ];
 
+    public function scopeFilter(Builder $builder, FilterContract $filter)
+    {
+        $filter->apply($builder);
+
+        return $builder;
+    }
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
