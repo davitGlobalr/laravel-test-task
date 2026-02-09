@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\CreateTicketRequest;
 use App\Http\Resources\Api\TicketResource;
 use App\Http\Resources\Api\TicketStatisticsResource;
+use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
 class TicketController extends Controller
@@ -52,11 +53,17 @@ class TicketController extends Controller
             new OA\Response(response: 500, description: 'Internal Server Error'),
         ]
     )]
-    public function store(CreateTicketRequest $request)
+    public function store(CreateTicketRequest $request): JsonResponse
     {
         $ticket = $this->ticketService->create($request->validated());
 
-        return new TicketResource($ticket)->response();
+        if ($ticket === null) {
+            return response()->json([
+                'message' => 'Fail to create ticket. Please, try later.',
+            ], 500);
+        }
+
+        return new TicketResource($ticket)->response()->setStatusCode(201);
     }
 
     #[OA\Get(

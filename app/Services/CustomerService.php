@@ -25,4 +25,9 @@ readonly class CustomerService implements CustomerServiceContract
     {
         return $this->customerRepository->count();
     }
+
+    public function create(array $data): ?Customer
+    {
+        return $this->customerRepository->create($data);
+    }
 }

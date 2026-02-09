@@ -11,7 +11,7 @@ Route::get('/', function () {
     return view('welcome');
 })->name('welcome');
 
-Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.get.login');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'authenticate'])->name('admin.post.authenticate');
 
 Route::get('/widget', function () {
