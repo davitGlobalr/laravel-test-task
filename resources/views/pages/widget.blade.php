@@ -16,7 +16,7 @@
     </div>
 
     <script>
-        window.widgetApiUrl = @json(url('/api/ticket/store'));
+        window.widgetApiUrl = @json(url('/api/tickets/store'));
     </script>
 @endsection
 
@@ -24,27 +24,27 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
     <script>
         (function($) {
-            var $form = $('#widget-ticket-form');
+            var $widgetForm = $('#widget-ticket-form');
             var $alertSuccess = $('#widget-alert-success');
             var $alertError = $('#widget-alert-error');
-            var $submitBtn = $form.find('button[type="submit"]');
+            var $formBtn = $widgetForm.find('button[type="submit"]');
             var $loading = $('<span class="widget-loading text-sm text-gray-500 ml-3">Send...</span>');
 
-            function hideMessages() {
+            function hideAlertText() {
                 $alertSuccess.addClass('hidden');
                 $alertError.addClass('hidden');
                 $alertError.find('p.text-sm').text('');
-                $form.find('input, textarea').removeClass('border-error-500');
+                $widgetForm.find('input, textarea').removeClass('border-error-500');
             }
 
             function showSuccess() {
-                hideMessages();
+                hideAlertText();
                 $alertSuccess.removeClass('hidden').find('p.text-sm').text('Ticket create successfully.');
-                $form[0].reset();
+                $widgetForm[0].reset();
             }
 
             function showErrors(errors) {
-                hideMessages();
+                hideAlertText();
                 var msg = '';
                 if (typeof errors === 'string') {
                     msg = errors;
@@ -61,13 +61,13 @@
                 }
             }
 
-            $form.on('submit', function(e) {
+            $widgetForm.on('submit', function(e) {
                 e.preventDefault();
-                hideMessages();
+                hideAlertText();
 
                 var formData = new FormData(this);
-                $submitBtn.prop('disabled', true);
-                $submitBtn.after($loading);
+                $formBtn.prop('disabled', true);
+                $formBtn.after($loading);
 
                 $.ajax({
                     url: window.widgetApiUrl,
@@ -92,7 +92,7 @@
                     }
                 })
                 .always(function() {
-                    $submitBtn.prop('disabled', false);
+                    $formBtn.prop('disabled', false);
                     $('.widget-loading').remove();
                 });
             });

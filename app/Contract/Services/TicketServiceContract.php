@@ -15,4 +15,5 @@ interface TicketServiceContract
     public function delete(string $id): ?bool;
     public function create(array $data): ?Ticket;
     public function count(): int;
+    public function statistics(): array;
 }

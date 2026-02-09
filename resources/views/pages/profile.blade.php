@@ -20,7 +20,7 @@
                             </h4>
                             <div class="flex flex-col items-center gap-1 text-center xl:flex-row xl:gap-3 xl:text-left">
                                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                                    @role('admin') Admin @endrole @role('maneger') Manager @endrole
+                                    @role('admin') Admin @endrole @role('manager') Manager @endrole
                                 </p>
                                 <div class="hidden h-3.5 w-px bg-gray-300 xl:block dark:bg-gray-700"></div>
                                 <p class="text-sm text-gray-500 dark:text-gray-400">

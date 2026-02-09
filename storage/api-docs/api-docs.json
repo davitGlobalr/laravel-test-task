@@ -1,0 +1,227 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Laravel Test Task API",
+        "description": "API for tickets and statistics",
+        "version": "1.0"
+    },
+    "servers": [
+        {
+            "url": "/",
+            "description": "Current host"
+        }
+    ],
+    "paths": {
+        "/api/tickets/store": {
+            "post": {
+                "tags": [
+                    "Ticket"
+                ],
+                "summary": "Create ticket",
+                "description": "Create a new ticket with client data and optional attachment",
+                "operationId": "ticketStore",
+                "requestBody": {
+                    "description": "multipart/form-data: name, email, phone, subject, message, attachment (optional file)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "phone",
+                                    "subject",
+                                    "message"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 25,
+                                        "example": "John Doe"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 50
+                                    },
+                                    "phone": {
+                                        "description": "E.164 format",
+                                        "type": "string",
+                                        "example": "+79991234567"
+                                    },
+                                    "subject": {
+                                        "type": "string",
+                                        "maxLength": 50
+                                    },
+                                    "message": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "attachment": {
+                                        "description": "Optional file: pdf, png, jpg, jpeg, webp, max 5MB",
+                                        "type": "string",
+                                        "format": "binary",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TicketResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "description": "Field names to array of error messages",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
+        "/api/tickets/statistics": {
+            "get": {
+                "tags": [
+                    "Ticket"
+                ],
+                "summary": "Get ticket statistics",
+                "description": "Ticket statistics for last day, week (7 days) and month (30 days). Uses Carbon and Eloquent scopes.",
+                "operationId": "ticketsStatistics",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TicketStatisticsResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "TicketResource": {
+                "title": "Ticket Resource",
+                "description": "Ticket response",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "description": "Ticket status enum",
+                        "type": "string"
+                    },
+                    "answered_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "name": {
+                        "description": "Customer name",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "description": "Customer email",
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "description": "Customer phone",
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "TicketStatisticsResource": {
+                "title": "Ticket Statistics Resource",
+                "description": "Ticket statistics for last day, week and month",
+                "properties": {
+                    "day": {
+                        "description": "Tickets created in the last 24 hours",
+                        "type": "integer"
+                    },
+                    "week": {
+                        "description": "Tickets created in the last 7 days",
+                        "type": "integer"
+                    },
+                    "month": {
+                        "description": "Tickets created in the last 30 days",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Ticket",
+            "description": "Ticket and statistics endpoints"
+        }
+    ]
+}

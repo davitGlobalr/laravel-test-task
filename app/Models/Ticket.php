@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Contract\Filters\FilterContract;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -38,6 +39,35 @@ class Ticket extends Model implements HasMedia
 
         return $builder;
     }
+
+    /**
+     * @param  Builder  $builder
+     * @return Builder
+     */
+    public function scopeLastDay(Builder $builder): Builder
+    {
+        return $builder->whereBetween('created_at', [Carbon::now()->subDay(), Carbon::now()]);
+    }
+
+
+    /**
+     * @param  Builder  $builder
+     * @return Builder
+     */
+    public function scopeLastWeek(Builder $builder): Builder
+    {
+        return $builder->whereBetween('created_at', [Carbon::now()->subWeek(), Carbon::now()]);
+    }
+
+    /**
+     * @param  Builder  $builder
+     * @return Builder
+     */
+    public function scopeLastMonth(Builder $builder): Builder
+    {
+        return $builder->whereBetween('created_at', [Carbon::now()->subDays(30), Carbon::now()]);
+    }
+
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);

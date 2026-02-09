@@ -62,4 +62,16 @@ readonly class TicketService implements TicketServiceContract
         return $this->ticketRepository->count();
     }
 
+    /**
+     * @return array
+     */
+    public function statistics(): array
+    {
+        return [
+            'day' => Ticket::lastDay()->count(),
+            'week' => Ticket::lastWeek()->count(),
+            'month' => Ticket::lastMonth()->count(),
+        ];
+    }
+
 }
