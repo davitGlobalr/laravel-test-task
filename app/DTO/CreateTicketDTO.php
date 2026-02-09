@@ -11,4 +11,17 @@ class CreateTicketDTO
         private int $status,
     ) {
     }
+
+    /**
+     * @return array
+     */
+    public function toArray(): array
+    {
+        return [
+            'customer_id' => $this->customer_id,
+            'subject' => $this->subject,
+            'message' => $this->message,
+            'status' => $this->status,
+        ];
+    }
 }

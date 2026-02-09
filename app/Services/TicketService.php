@@ -4,7 +4,11 @@ namespace App\Services;
 
 use App\Contract\Repositories\TicketRepositoryContract;
 use App\Contract\Services\TicketServiceContract;
+use App\DTO\CreateCustomerDTO;
+use App\DTO\CreateTicketDTO;
 use App\DTO\UpdateTicketDTO;
+use App\Enums\TicketStatus;
+use App\Models\Customer;
 use App\Models\Ticket;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -13,7 +17,6 @@ readonly class TicketService implements TicketServiceContract
 
     public function __construct(private TicketRepositoryContract $ticketRepository)
     {
-
     }
 
     public function list($filter, int $page = 1, int $perPage = 10): LengthAwarePaginator
@@ -34,6 +37,24 @@ readonly class TicketService implements TicketServiceContract
     public function delete(string $id): ?bool
     {
         return $this->ticketRepository->delete($id);
+    }
+
+    public function create(array $data): ?Ticket
+    {
+
+        $customerDto = new CreateCustomerDTO(name: $data['name'], email: $data['email'], phone: $data['phone'])->toArray();
+
+        $customer = Customer::create($customerDto);
+
+        $ticketDto = new CreateTicketDTO(customer_id: $customer->id, subject: $data['subject'], message: $data['message'], status: TicketStatus::NEW->value)->toArray();
+
+        $ticket = $this->ticketRepository->create($ticketDto);
+
+        if ($data['attachment']) {
+            $ticket->addMedia($data['attachment'])->toMediaCollection('attachments');
+        }
+
+        return $ticket;
     }
 
 }

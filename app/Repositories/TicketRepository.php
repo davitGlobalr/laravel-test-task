@@ -50,4 +50,9 @@ readonly class TicketRepository implements TicketRepositoryContract
     {
         return (bool)$this->model::query()->where('id', $id)->delete();
     }
+
+    public function create(array $data): ?Ticket
+    {
+        return $this->model::create($data);
+    }
 }

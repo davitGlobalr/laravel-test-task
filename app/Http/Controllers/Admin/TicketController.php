@@ -64,4 +64,9 @@ class TicketController extends Controller
         $this->ticketService->delete($request->get('id'));
         return redirect()->back()->with('success', 'Deleted ticket');
     }
+
+    public function create(array $data)
+    {
+
+    }
 }

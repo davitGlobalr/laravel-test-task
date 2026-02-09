@@ -15,4 +15,14 @@ readonly class UpdateTicketDTO
         return $this->status;
     }
 
+    /**
+     * @return array
+     */
+    public function toArray(): array
+    {
+        return [
+            'status' => $this->status,
+        ];
+    }
+
 }

@@ -10,4 +10,16 @@ class CreateCustomerDTO
         private string $phone,
     ) {
     }
+
+    /**
+     * @return array
+     */
+    public function toArray(): array
+    {
+        return [
+            'name' => $this->name,
+            'email' => $this->email,
+            'phone' => $this->phone,
+        ];
+    }
 }

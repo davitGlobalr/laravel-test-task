@@ -27,6 +27,11 @@ class Ticket extends Model implements HasMedia
         'answered_at' => 'datetime',
     ];
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('attachments');
+    }
+
     public function scopeFilter(Builder $builder, FilterContract $filter)
     {
         $filter->apply($builder);

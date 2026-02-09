@@ -13,5 +13,6 @@ interface TicketRepositoryContract
     public function find(string $id): ?Ticket;
     public function update(string $id, UpdateTicketDTO $updateTicketDTO): ?Ticket;
     public function delete(string $id): ?bool;
+    public function create(array $data): ?Ticket;
 
 }
