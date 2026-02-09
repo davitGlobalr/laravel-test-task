@@ -22,11 +22,13 @@ Route::prefix('admin')->middleware([Authenticate::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
 
-    Route::get('/tickets', [TicketController::class, 'index'])->name('admin.tickets.index');
-    Route::get('/tickets/{id}', [TicketController::class, 'show'])->name('admin.tickets.show');
-
-    Route::patch('/tickets/{id}', [TicketController::class, 'update'])->name('admin.tickets.update');
-    Route::get('/tickets/{id}/delete', [TicketController::class, 'destroy'])->name('admin.tickets.destroy')->middleware('role:admin');
+    Route::prefix('tickets')->group(function (){
+        Route::get('/', [TicketController::class, 'index'])->name('admin.tickets.index');
+        Route::get('/{id}', [TicketController::class, 'show'])->name('admin.tickets.show');
+        Route::get('/{id}/download', [TicketController::class, 'download'])->name('admin.tickets.download');
+        Route::patch('/{id}', [TicketController::class, 'update'])->name('admin.tickets.update');
+        Route::get('/{id}/delete', [TicketController::class, 'destroy'])->name('admin.tickets.destroy')->middleware('role:admin');
+    });
 
     Route::get('/profile', [ProfileController::class, 'index'])->name('admin.profile.index');
 

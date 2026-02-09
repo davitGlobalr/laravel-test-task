@@ -13,6 +13,8 @@ use App\Http\Requests\UpdateTicketRequest;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class TicketController extends Controller
 {
@@ -65,8 +67,19 @@ class TicketController extends Controller
         return redirect()->back()->with('success', 'Deleted ticket');
     }
 
-    public function create(array $data)
+    /**
+     * @param  GetTicketRequest  $request
+     * @return StreamedResponse
+     */
+    public function download(GetTicketRequest $request)
     {
+        $ticket = $this->ticketService->find($request->get('id'));
+        $file = $ticket->getFirstMedia('attachments');
 
+        if (!$file) {
+            throw new NotFoundHttpException();
+        }
+
+        return $file->toResponse($request);
     }
 }

@@ -50,7 +50,7 @@ readonly class TicketService implements TicketServiceContract
 
         $ticket = $this->ticketRepository->create($ticketDto);
 
-        if ($data['attachment']) {
+        if (!empty($data['attachment'])) {
             $ticket->addMedia($data['attachment'])->toMediaCollection('attachments');
         }
 

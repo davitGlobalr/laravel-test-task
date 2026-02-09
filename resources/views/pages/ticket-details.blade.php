@@ -74,7 +74,7 @@
                     <li class="grid grid-cols-2 gap-5 py-2.5">
                         <span class="text-sm text-gray-500 dark:text-gray-400">Attachment</span>
                         <span class="text-sm text-gray-700 dark:text-gray-400">
-                            {{ $ticket->getFirstMedia() ?? '-' }}
+                            <a href="{{ route('admin.tickets.download', ['id' => $ticket->id]) }}" download>{{ $ticket->getFirstMedia('attachments')->file_name }}</a>
                         </span>
                     </li>
                 </ul>
