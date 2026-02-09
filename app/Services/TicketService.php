@@ -57,4 +57,9 @@ readonly class TicketService implements TicketServiceContract
         return $ticket;
     }
 
+    public function count(): int
+    {
+        return $this->ticketRepository->count();
+    }
+
 }

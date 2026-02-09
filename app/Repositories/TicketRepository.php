@@ -20,7 +20,7 @@ readonly class TicketRepository implements TicketRepositoryContract
 
     public function list(AbstractFilter $filter, int $page = 1, int $perPage = 10): LengthAwarePaginator
     {
-        return $this->model::with('customer')->filter($filter)->paginate($perPage, ['*'], 'page', $page);
+        return $this->model::with('customer')->filter($filter)->orderBy('created_at', 'desc')->paginate($perPage, ['*'], 'page', $page);
     }
 
     public function find(string $id): ?Ticket
@@ -54,5 +54,10 @@ readonly class TicketRepository implements TicketRepositoryContract
     public function create(array $data): ?Ticket
     {
         return $this->model::create($data);
+    }
+
+    public function count(): int
+    {
+        return $this->model::query()->count();
     }
 }

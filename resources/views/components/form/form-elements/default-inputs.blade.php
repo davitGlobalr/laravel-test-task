@@ -19,13 +19,14 @@
 
 
 <x-common.component-card title="Send Ticket">
-    <form class="space-y-6">
+    <form @if($formId) id="{{ $formId }}" @endif class="space-y-6">
     <!-- Elements -->
     <div>
         <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
             Name
         </label>
         <input type="text" required
+            @if($apiNames) name="name" maxlength="25" @endif
             class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
     </div>
 
@@ -34,6 +35,7 @@
             Email
         </label>
         <input type="email" placeholder="info@gmail.com" required
+               @if($apiNames) name="email" maxlength="50" @endif
                class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
     </div>
 
@@ -47,7 +49,7 @@
             'CA': '+1',
             'AU': '+61'
         },
-        phoneNumber: ''
+        phoneNumber: '+1'
     }">
         <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
             Phone
@@ -85,6 +87,7 @@
                 </div>
             </div>
             <input placeholder="+1 (555) 000-0000" x-model="phoneNumber" type="tel" required
+                   @if($apiNames) name="phone" @endif
                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent py-3 pr-4 pl-[84px] text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
         </div>
     </div>
@@ -94,6 +97,7 @@
             Subject
         </label>
         <input type="text" required
+               @if($apiNames) name="subject" maxlength="50" @endif
                class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
     </div>
 
@@ -102,6 +106,7 @@
             Message
         </label>
         <textarea placeholder="Enter a description..." type="text" rows="6" required
+                  @if($apiNames) name="message" maxlength="255" @endif
                   class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"></textarea>
     </div>
 
@@ -111,6 +116,7 @@
             Upload file
         </label>
         <input type="file"
+               @if($apiNames) name="attachment" accept=".pdf,.png,.jpg,.jpeg,.webp" @endif
                class="focus:border-ring-brand-300 shadow-theme-xs focus:file:ring-brand-300 h-11 w-full overflow-hidden rounded-lg border border-gray-300 bg-transparent text-sm text-gray-500 transition-colors file:mr-5 file:border-collapse file:cursor-pointer file:rounded-l-lg file:border-0 file:border-r file:border-solid file:border-gray-200 file:bg-gray-50 file:py-3 file:pr-3 file:pl-3.5 file:text-sm file:text-gray-700 placeholder:text-gray-400 hover:file:bg-gray-100 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:text-white/90 dark:file:border-gray-800 dark:file:bg-white/[0.03] dark:file:text-gray-400 dark:placeholder:text-gray-400" />
     </div>
 

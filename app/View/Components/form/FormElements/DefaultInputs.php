@@ -10,9 +10,14 @@ class DefaultInputs extends Component
 {
     /**
      * Create a new component instance.
+     *
+     * @param string|null $formId   Optional form id for widget AJAX (e.g. widget-ticket-form).
+     * @param bool        $apiNames When true, add name attributes for API (name, email, phone, subject, message, attachment).
      */
-    public function __construct()
-    {
+    public function __construct(
+        public ?string $formId = null,
+        public bool $apiNames = false,
+    ) {
         //
     }
 

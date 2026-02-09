@@ -14,4 +14,5 @@ interface TicketServiceContract
     public function update(string $id, UpdateTicketDTO $updateTicketDTO): ?Ticket;
     public function delete(string $id): ?bool;
     public function create(array $data): ?Ticket;
+    public function count(): int;
 }
