@@ -14,6 +14,10 @@ Route::get('/', function () {
 Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.get.login');
 Route::post('/login', [AuthController::class, 'authenticate'])->name('admin.post.authenticate');
 
+Route::get('/widget', function () {
+    return view('pages.widget', ['title' => 'Tickets']);
+})->name('widget-elements');
+
 Route::prefix('admin')->middleware([Authenticate::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
