@@ -1,7 +1,23 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\TicketController;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
+})->name('login');
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.get.login');
+Route::post('/login', [AuthController::class, 'authenticate'])->name('admin.post.authenticate');
+
+Route::prefix('admin')->middleware([Authenticate::class])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+    Route::get('/tickets', [TicketController::class, 'index'])->name('admin.tickets.index');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('admin.profile.index');
+
+    Route::get('/logout', [AuthController::class, 'logout'])->name('admin.auth.logout');
 });
