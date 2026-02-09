@@ -6,10 +6,10 @@ use App\Contract\Repositories\TicketRepositoryContract;
 use App\DTO\UpdateTicketDTO;
 use App\Enums\TicketStatus;
 use App\Filters\AbstractFilter;
-use App\Filters\TicketFilter;
 use App\Models\Ticket;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
 
 readonly class TicketRepository implements TicketRepositoryContract
 {
@@ -36,14 +36,29 @@ readonly class TicketRepository implements TicketRepositoryContract
             return null;
         }
 
-        if ($updateTicketDTO->getStatus() === TicketStatus::PROCESSED->value) {
+        $oldStatus = $ticket->status;
+        $newStatus = $updateTicketDTO->getStatus();
+
+        if ($newStatus === TicketStatus::PROCESSED->value) {
             $ticket->answered_at = Carbon::now();
         }
 
-        $ticket->status = $updateTicketDTO->getStatus();
+        $ticket->status = $newStatus;
         $ticket->save();
 
-        return $ticket->load('customer');
+        if ($oldStatus !== $newStatus) {
+            activity('ticket')
+                ->performedOn($ticket)
+                ->causedBy(Auth::user())
+                ->withProperties([
+                    'old_status' => $oldStatus,
+                    'new_status' => $newStatus,
+                ])
+                ->event('status_changed')
+                ->log('Status changed');
+        }
+
+        return $ticket;
     }
 
     public function delete(string $id): ?bool
