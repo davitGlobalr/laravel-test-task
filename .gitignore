@@ -22,3 +22,10 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Docker data directories
+/docker-compose/mysql/data/*
+!/docker-compose/mysql/data/.gitkeep
+/docker-compose/mysql/logs/*
+/docker-compose/redis/data/*
+!/docker-compose/redis/data/.gitkeep
