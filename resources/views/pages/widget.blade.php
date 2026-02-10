@@ -3,12 +3,15 @@
 @section('content')
     <div class="flex min-h-[calc(100vh-8rem)] items-center justify-center">
         <div class="w-full max-w-2xl space-y-4">
-            {{-- Алерты из шаблона (скрыты по умолчанию, показываются через jQuery) --}}
             <div id="widget-alert-success" class="hidden">
-                <x-ui.alert variant="success" title="Success" message="" />
+                <x-ui.alert variant="success" title="Success">
+                    <p class="text-sm text-gray-500 dark:text-gray-400"></p>
+                </x-ui.alert>
             </div>
             <div id="widget-alert-error" class="hidden">
-                <x-ui.alert variant="error" title="Error" message="" />
+                <x-ui.alert variant="error" title="Form Validation Failed">
+                    <ul id="widget-alert-error-list" class="text-sm text-gray-500 dark:text-gray-400 list-disc list-inside space-y-1"></ul>
+                </x-ui.alert>
             </div>
 
             <x-form.form-elements.default-inputs formId="widget-ticket-form" :apiNames="true" />
@@ -30,34 +33,37 @@
             var $formBtn = $widgetForm.find('button[type="submit"]');
             var $loading = $('<span class="widget-loading text-sm text-gray-500 ml-3">Send...</span>');
 
+            var $alertErrorList = $('#widget-alert-error-list');
+
             function hideAlertText() {
                 $alertSuccess.addClass('hidden');
                 $alertError.addClass('hidden');
-                $alertError.find('p.text-sm').text('');
-                $widgetForm.find('input, textarea').removeClass('border-error-500');
+                $alertErrorList.empty();
+                $widgetForm.find('input, textarea').removeClass('border-red-500');
             }
 
             function showSuccess() {
                 hideAlertText();
-                $alertSuccess.removeClass('hidden').find('p.text-sm').text('Ticket create successfully.');
+                $alertSuccess.removeClass('hidden').find('p.text-sm').text('Ticket created successfully.');
                 $widgetForm[0].reset();
             }
 
             function showErrors(errors) {
                 hideAlertText();
-                var msg = '';
+                var items = [];
                 if (typeof errors === 'string') {
-                    msg = errors;
+                    items = [errors];
                 } else if (errors && typeof errors === 'object') {
-                    var list = [];
                     $.each(errors, function(field, messages) {
                         var msgs = Array.isArray(messages) ? messages : [messages];
-                        msgs.forEach(function(m) { list.push((field + ': ' + m)); });
+                        msgs.forEach(function(m) { items.push((field + ': ' + m)); });
                     });
-                    msg = list.join(' ');
                 }
-                if (msg) {
-                    $alertError.removeClass('hidden').find('p.text-sm').text(msg);
+                if (items.length) {
+                    items.forEach(function(text) {
+                        $alertErrorList.append($('<li></li>').text(text));
+                    });
+                    $alertError.removeClass('hidden');
                 }
             }
 
