@@ -9,8 +9,8 @@ use App\DTO\CreateCustomerDTO;
 use App\DTO\CreateTicketDTO;
 use App\DTO\UpdateTicketDTO;
 use App\Enums\TicketStatus;
-use App\Models\Customer;
 use App\Models\Ticket;
+use App\Notifications\TicketCreated;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -70,6 +70,8 @@ readonly class TicketService implements TicketServiceContract
                 if (!empty($data['attachment'])) {
                     $ticket->addMedia($data['attachment'])->toMediaCollection('attachments');
                 }
+
+                $customer->notify(new TicketCreated($ticket));
 
                 return $ticket;
             });

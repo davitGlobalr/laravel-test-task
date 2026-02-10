@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 
@@ -17,6 +18,8 @@ class TicketTest extends TestCase
 
     public function test_ticket_create_success(): void
     {
+        Notification::fake();
+
         $file = UploadedFile::fake()->create('test.pdf', 100, 'application/pdf');
 
         $response = $this->postJson(route('tickets.store'), [
