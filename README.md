@@ -1,59 +1,170 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Test Task
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Ticket CRM: Ticket widget, API, and admin panel.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Docker and Docker Compose
+- Node.js 18+ and PHP 8.4 — for running without Docker
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Running with Docker Compose
 
-## Learning Laravel
+### 1. Init containers
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+# Build and start all services
+docker compose up -d --build
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Services:
 
-## Laravel Sponsors
+| Service       | Port  | Description                 |
+|---------------|-------|-----------------------------|
+| **nginx**     | 8097  | Web server (application)    |
+| **app**       | —     | PHP-FPM (internal)          |
+| **db**        | 33308 | MySQL 8.0                   |
+| **redis**     | 16380 | Redis                       |
+| **phpmyadmin**| 8098  | phpMyAdmin                  |
+| **node**      | 5173  | Vite (frontend, hot reload)  |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 2. Environment variables
 
-### Premium Partners
+```bash
+cp .env.example .env
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Check in `.env`:
+ 
+### 3. Composer
 
-## Contributing
+```bash
+# PHP dependencies
+docker compose exec app composer install
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# Application key (if not set yet)
+docker compose exec app php artisan key:generate
+```
 
-## Code of Conduct
+### 4. Migrations and seeders
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+# Migrations
+docker compose exec app php artisan migrate
 
-## Security Vulnerabilities
+# Seeders
+docker compose exec app php artisan db:seed
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Credentials after seeding:
 
-## License
+- **Admin:** `admin@example.com` / `password`
+- **Manager:** `manager@example.com` / `password`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 5. Queue workers
+
+```bash
+# In background
+docker compose exec -d app php artisan queue:work
+
+# Or in a separate terminal
+docker compose exec app php artisan queue:work
+```
+
+Restart workers:
+
+```bash
+docker compose exec app php artisan queue:restart
+```
+
+### 6. Node (Vite) — styles and scripts
+
+**Via Docker** (the `node` service is already in compose):
+
+**Local/Dev**:
+
+```bash
+docker compose exec node npm run dev
+```
+
+Production build:
+
+```bash
+docker compose exec node npm run build
+```
+
+### 7. Storage link (files, media)
+
+```bash
+docker compose exec app php artisan storage:link
+```
+
+### 8. Config cache
+
+```bash
+docker compose exec app php artisan optimize
+```
+
+---
+
+## URLs
+
+| What        | URL                                                    |
+|-------------|--------------------------------------------------------|
+| Site        | http://localhost:8097                                  |
+| Widget      | http://localhost:8097/widget                           |
+| Login       | http://localhost:8097/login                            |
+| Admin       | http://localhost:8097/admin/dashboard                 |
+| API: create ticket | `POST http://localhost:8097/api/tickets/store`  |
+| API: statistics    | `GET http://localhost:8097/api/tickets/statistics` |
+| Swagger (if enabled) | http://localhost:8097/api/documentation          |
+| phpMyAdmin  | http://localhost:8098                                 |
+
+---
+
+## Embedding the widget (iframe)
+
+Embed the ticket form on any page by using an iframe. Replace the `src` URL with your deployment URL (e.g. `https://your-domain.com/widget`).
+
+```html
+<iframe
+    src="http://localhost:8097/widget"
+    sandbox="allow-same-origin allow-scripts allow-forms"
+    title="Ticket form"
+    frameborder="0"
+    style="border: 1px solid #e5e7eb; border-radius: 0.5rem; height: 900px; min-width: 550px;"
+></iframe>
+```
+
+- **sandbox:** `allow-same-origin allow-scripts allow-forms` — allows the form to run scripts and submit; adjust if your CSP or security policy requires it.
+- **title** — set for accessibility.
+- **src** — use your app’s widget URL (e.g. `https://your-domain.com/widget` in production).
+
+---
+
+## Tests
+
+```bash
+# With testing environment
+docker compose exec app php artisan test --env=testing
+```
+
+Before running tests:
+
+```bash
+docker compose exec app php artisan migrate --env=testing
+```
+---
+
+## Stopping
+
+```bash
+docker compose down
+```
+
+With database volumes removed:
+
+```bash
+docker compose down -v
+```
