@@ -18,6 +18,8 @@ return new class extends Migration
             $table->string('message');
             $table->tinyInteger('status')->default(1);
             $table->dateTime('answered_at')->nullable();
+
+            $table->index(['message', 'subject']);
             $table->timestamps();
         });
     }
